@@ -1,6 +1,25 @@
+import MessageCard from "./MessageCard";
+import { useState } from "react";
+
 function MessageBoard() {
+  const [messageText, setMessageText] = useState("");
+  const [messages, setMessages] = useState([]);
+  
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (messageText.trim() === "") {
+      return;
+    }
+    setMessages([...messages, messageText]);
+    setMessageText("");
+  }
+  function handleDelete(index) {
+    const newMessages = messages.filter ((item, MessageIndex) =>
+    MessageIndex !== index);
+    setMessages(newMessages);
+  }
   return (
-    <div className="app-wrapper">
+    <form className="app-wrapper" onSubmit={handleSubmit}>
       <h1 class="app-title">Message board</h1>
       <div class="message-input-container">
         <label>
@@ -9,17 +28,19 @@ function MessageBoard() {
             name="message-text"
             type="text"
             placeholder="Enter message here"
+            value={messageText}
+            onChange={(e) => setMessageText(e.target.value)}
           />
         </label>
-        <button className="submit-message-button">Submit</button>
+        <button type="button" className="submit-message-button" onClick={handleSubmit}>Submit</button>
       </div>
-      <div class="board">
-        <div className="message">
-          <h1>Hello all ! This is first message.</h1>
-          <button className="delete-button">x</button>
-        </div>
-      </div>
-    </div>
+       {messages.map((message, index) => (
+        <MessageCard key={index} message={message} 
+        onDelete={() => handleDelete(index)}
+        />
+
+       ))}
+   </form>
   );
 }
 
